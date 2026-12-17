@@ -850,6 +850,8 @@ async function startRecording() {
     }
     for (const input of soundInputs) input.ui.liveMeter.classList.toggle('show', inputs.includes(input) && Boolean(input.meter));
 
+    log = network.checked ? requestLog(source.id) : null;
+    log?.resume(0);
     mediaRecorder.start(1000);
     if (cameraRecorder) cameraRecorder.start(1000);
     Promise.all([whenStopped(mediaRecorder), whenStopped(cameraRecorder)]).then(finishRecording);
@@ -862,6 +864,7 @@ async function startRecording() {
     setView('live');
     reportState('recording');
   } catch (error) {
+    log?.pause();
     releaseStreams({ keepDevices: true });
     setView('setup');
     if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') {
@@ -878,10 +881,12 @@ function togglePause() {
   if (mediaRecorder.state === 'recording') {
     recorders.forEach((recorder) => recorder.state === 'recording' && recorder.pause());
     activeMs += Date.now() - resumedAt;
+    log?.pause();
     setPausedUi(true);
     reportState('paused');
   } else if (mediaRecorder.state === 'paused') {
     recorders.forEach((recorder) => recorder.state === 'paused' && recorder.resume());
+    log?.resume(activeMs);
     resumedAt = Date.now();
     setPausedUi(false);
     reportState('recording');
@@ -896,6 +901,7 @@ function setPausedUi(paused) {
 }
 
 function stopRecording() {
+  log?.pause();
   if (cancelCountdown) cancelCountdown();
   if (mediaRecorder && mediaRecorder.state !== 'inactive') {
     if (mediaRecorder.state === 'recording') activeMs += Date.now() - resumedAt;
@@ -964,6 +970,8 @@ function waitForVideoSize(video, fallback) {
 }
 
 async function finishRecording() {
+  log?.pause();
+  $('saveLog').hidden = !log;
   const recorder = mediaRecorder;
   mediaRecorder = null;
   cameraRecorder = null;
@@ -1579,6 +1587,7 @@ function confirmDiscard() {
 
 function clearReview() {
   recording = null;
+  log = null;
   exportSupport = null;
   lastDownloadId = null;
   ui.saved.classList.remove('show');
@@ -1667,4 +1676,50 @@ window.addEventListener('pagehide', () => {
 });
 
 setView('setup');
-initOptions();
+const ready = initOptions();
+
+const network = $('network');
+let source;
+let log;
+let preparing = false;
+async function acceptSource(next, quick) {
+  await ready;
+  if (preparing || mediaRecorder || recording || ui.start.disabled) return;
+  if (next.host && /^https?:/.test(next.origin)) {
+    if (source?.id !== next.id || source.origin !== next.origin) network.checked = false;
+    source = next;
+    $('target').textContent = next.host;
+    $('networkLabel').hidden = false;
+  } else {
+    source = null;
+    network.checked = false;
+    $('networkLabel').hidden = true;
+  }
+  if (quick) {
+    preparing = true;
+    try {
+      await startRecording();
+    } finally {
+      preparing = false;
+    }
+    if (!mediaRecorder && !recording) {
+      ui.start.focus();
+      showMessage('Press Enter to open Firefox’s sharing picker.', 'info');
+    }
+  }
+}
+network.onchange = async () => {
+  if (!network.checked) return;
+  ui.start.disabled = true;
+  try {
+    network.checked = await browser.permissions.request({ origins: ['<all_urls>'] });
+  } finally {
+    ui.start.disabled = false;
+  }
+};
+if (typeof browser !== 'undefined' && browser.webRequest) {
+  $('saveLog').onclick = () => downloadBlob(new Blob([log.export()], { type: 'application/json' }),
+    recording.baseName + '.json');
+  $('reportVideo').hidden = false;
+  $('reportVideo').onclick = () => openReport(source, () => recording.blob, log?.export() ?? null);
+}

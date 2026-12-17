@@ -1,5 +1,5 @@
 // Background page: the toolbar button opens the recorder, and the badge
-// shows the recording state. It needs no tab or website permissions.
+// shows the recording state. The source tab is separate from the sharing picker.
 'use strict';
 
 const RECORDER_PAGE = 'recorder.html';
@@ -14,9 +14,6 @@ const LOADING_WAIT_MS = 5000;
 // Toolbar clicks are handled one after the other (see openRecorder).
 let openQueue = Promise.resolve();
 
-browser.browserAction.onClicked.addListener(() => {
-  openRecorder().catch((error) => console.error('Could not open the recorder:', error));
-});
 
 browser.runtime.onMessage.addListener((message, sender) => {
   if (message && message.action === 'recordingState') {
@@ -90,4 +87,47 @@ function setRecordingBadge(state) {
   const badge = badges[state] || badges.idle;
   browser.browserAction.setBadgeText({ text: badge.text });
   browser.browserAction.setBadgeBackgroundColor({ color: badge.color });
+}
+
+function sourceInfo(tab) {
+  const url = new URL(tab.url || 'about:blank');
+  return { id: tab.id, host: url.hostname, origin: url.origin };
+}
+
+async function launch(tab, quick = false) {
+  const source = sourceInfo(tab);
+  await openRecorder();
+  const view = browser.extension.getViews({ type: 'tab' }).find(isRecorderView);
+  if (view?.acceptSource) view.acceptSource(source, quick);
+  else if (openedRecorderId) {
+    await waitForRecorderPage(openedRecorderId);
+    browser.extension.getViews({ type: 'tab', tabId: openedRecorderId })[0]?.acceptSource?.(source, quick);
+  }
+}
+
+browser.browserAction.onClicked.addListener(tab => tab ? launch(tab) : openRecorder());
+browser.commands?.onCommand.addListener(async (command, tab) => {
+  if (!tab) [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  if (command === 'record') return launch(tab, true);
+  if (command !== 'screenshot') return;
+  try {
+    const data = await browser.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
+    const [active] = await browser.tabs.query({ windowId: tab.windowId, active: true });
+    if (active?.id !== tab.id) throw new Error('Active tab changed');
+    const editor = await browser.tabs.create({ url: browser.runtime.getURL('editor.html') });
+    await waitForEditor(editor.id, data, sourceInfo(tab));
+  } catch (error) {
+    console.error(error);
+    await browser.tabs.create({ url: browser.runtime.getURL('editor.html#error') });
+  }
+});
+
+async function waitForEditor(tabId, data, source) {
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    const editor = browser.extension.getViews({ type: 'tab', tabId })[0];
+    if (editor?.loadShot) return editor.loadShot(data, source);
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  throw new Error('Editor unavailable');
 }

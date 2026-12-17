@@ -63,6 +63,7 @@
     select:focus-visible { outline: 2px solid transparent; outline-offset: 0; border-color: var(--sr-brand); box-shadow: var(--sr-focus-ring); }
     select:disabled { color: var(--sr-text-muted); background: var(--sr-surface-raised); cursor: not-allowed; }
     .hint { color: var(--sr-text-muted); font-size: 13px; padding: 0 0 6px 162px; }
+    [hidden] { display:none !important }
     .check { position: relative; display: block; padding: 6px 0 6px 26px; }
     .check input { position: absolute; left: 0; top: 7px; width: 18px; height: 18px; }
     .check small { color: var(--sr-text-muted); font-size: 13px; }
@@ -317,6 +318,7 @@
           </div>
         </div>
       </div>
+      <label class="check" id="networkLabel" hidden><input type="checkbox" id="network"> Log requests for <span id="target"></span></label>
       <button class="btn" id="startBtn" disabled>Start recording</button>
     </div>
 
@@ -375,6 +377,8 @@
       <div class="btn-row wrap">
         <button class="btn" id="saveBtn">Save</button>
         <button class="btn btn-secondary" id="againBtn">New recording</button>
+        <button class="btn btn-secondary" id="saveLog" hidden>Save request log</button>
+        <button class="btn btn-secondary" id="reportVideo" hidden>Report bug</button>
       </div>
     </div>
 
@@ -391,6 +395,8 @@
   <div class="countdown" id="countdown"></div>
 
   <script src="common.js"></script>
+  <script src="network.js"></script>
+  <script src="report.js"></script>
   <script src="recorder.js"></script>
 </body>
 </html>

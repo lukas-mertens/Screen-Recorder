@@ -1,8 +1,12 @@
-# Screen Recorder
+# Bug Recorder for Firefox
 
-Firefox extension that records your screen, with your webcam and microphone, and saves small videos that are easy to share. All processing stays on your device.
+- **Alt+Shift+Y** captures the visible page. Drag arrows, boxes or pen strokes. For text, type a label then click its position. Undo removes the last mark.
+- **Alt+Shift+R** requests a recording with the current settings. Press Enter if Firefox requires another gesture, then choose the sharing surface. Use the toolbar button first to configure narration or enable request logging.
+- **Log requests** tracks the tab you launched from, including navigation during recording. Check its hostname before starting. Firefox asks for site access so cross-origin APIs can be included. Pauses suspend logging. Save request log downloads JSON alongside your video.
+- **Report bug** opens a Jira Cloud form. Enter the site, project key and issue type, then save them for this exact hostname. Use an Atlassian email and a standard unscoped API token for the site. Your account needs create and attach permissions. Projects with extra required fields may reject creation.
+- Review the capture and optional metadata before submitting. Video reports use the original screen and audio without the optional camera overlay. If the upload fails after creation, retry in the same dialog to reuse the issue.
 
-For screenshots (full page, visible area, selected area, PNG, JPEG and PDF), use the companion extension [FullShot](https://github.com/Penguin-Pants/FullShot).
+These bug reporting features target Firefox. The Chrome build supports basic recording.
 
 This project started from ScreenCapture Pro 1.0.1 (first commit of this repository). See [docs/REVERSE-ENGINEERING.md](docs/REVERSE-ENGINEERING.md) for the analysis of the original.
 
@@ -22,7 +26,7 @@ This project started from ScreenCapture Pro 1.0.1 (first commit of this reposito
 - Saved files have a duration index, so video players can seek in them
 
 **Permissions**
-- Only `downloads` and `storage`. The extension cannot read the websites you visit. Firefox asks you before it shares your screen, camera or microphone.
+See [the privacy policy](PRIVACY.md) for permissions and data handling.
 
 ## Requirements
 
@@ -56,7 +60,7 @@ Page tests run the extension pages in Chromium, served over a local HTTP server,
 
 A temporary add-on is removed when Firefox closes. To install it permanently, sign the build on [addons.mozilla.org](https://addons.mozilla.org/developers/) (unlisted is OK), or use Firefox Developer Edition or Nightly with `xpinstall.signatures.required` set to `false`.
 
-The add-on ID is `screen-capture-and-record@penguin-pants`, from the earlier name of the extension (Screen Capture and Record). Keep it: Firefox and addons.mozilla.org use the ID to update installed copies.
+The add-on ID is `bug-recorder@lukas-mertens`, from the earlier name of the extension (Screen Capture and Record). Keep it: Firefox and addons.mozilla.org use the ID to update installed copies.
 
 ## Load the extension in Chrome
 

@@ -1,0 +1,31 @@
+<style>
+dialog.bug { width:min(520px,85vw); max-height:85vh; background:white; color:#18263c; padding:24px; border:none; border-radius:14px; font:15px system-ui; text-align:left }
+.bug::backdrop { background:#13223788 }
+.bug label { display:block; margin:10px 0 }
+.bug input:not([type=checkbox]),.bug textarea { display:block; box-sizing:border-box; width:100%; margin-top:4px; background:white; color:#162640; padding:8px; border:1px solid #aebdd0; border-radius:6px; font:inherit }
+.bug button { padding:9px; border:none; border-radius:6px; cursor:pointer; font:inherit; color:#163153; background:#edf1f6 }
+.bug button[type=submit] { background:#214eba; color:white }
+.bug pre { overflow:auto; max-height:150px; font-size:12px }
+.bug output { display:block; margin:12px 0 }
+</style>
+<form>
+<strong>Report to Jira Cloud</strong>
+<p class="domain"></p>
+<label>Summary<input name="summary" required maxlength="255"></label>
+<label>Description<textarea name="details" rows="3"></textarea></label>
+<label>Jira site (example.atlassian.net)<input name="site" required></label>
+<label>Project key<input name="project" required pattern="[A-Za-z][A-Za-z0-9_]*"></label>
+<label>Issue type<input name="kind" required value="Bug"></label>
+<button type="button" class="remember">Save settings for this domain</button>
+<label>Atlassian email<input name="email" type="email" required></label>
+<label>API token (used once)<input name="token" autocomplete="off" type="password" required></label>
+<section hidden>
+<details><summary>Review request metadata</summary><pre></pre></details>
+<button type="button" class="download">Save JSON</button>
+<label><input name="include" type="checkbox"> Attach request metadata</label>
+</section>
+<p class="media"></p>
+<output role="status"></output>
+<button type="button" class="close">Close</button>
+<button type="submit">Create issue and upload</button>
+</form>

@@ -1,46 +1,7 @@
-# Privacy Policy: Screen Recorder
+# Bug Recorder privacy
 
-Last updated: November 20, 2026
+Screen, microphone, optional camera and screenshot data stay in memory until you save, send or discard the capture or close the tab. Downloads remain on disk. Local extension storage holds recorder preferences, device choices and Jira project settings keyed by source hostname. Removing the extension removes its settings.
 
-Screen Recorder is a browser extension for Chrome and Firefox. It records your screen, and if you choose, your camera, your microphone and the sound of your computer. This policy tells you what the extension does with that data.
+The active tab permission supports screenshots and source selection. Optional site access and webRequest allow logging HTTP(S) metadata for the chosen tab during recording. Firefox may retain site grants until revoked through extension settings. The log holds up to 5,000 request entries with times, methods, types, status and sanitized URLs. All headers, cookies, request and response bodies, URL credentials, queries and fragments are excluded. Login-like path segments and long or encoded segments are masked. Hostnames and remaining paths may contain private information. Review logs and visible content before sharing.
 
-## Summary
-
-- All recording and processing happens on your device.
-- The extension sends no data to the developer or to any other person or server.
-- The extension has no analytics, no tracking, no advertising and no accounts.
-
-## Data that the extension uses
-
-| Data | When | Where it goes |
-| --- | --- | --- |
-| Screen, window or tab video | Only after you click **Start recording** and choose what to share in the browser dialog | Kept in memory on your device until you save or close the recorder |
-| Camera video | Only when you tick **Include camera** and allow the camera | Kept in memory on your device. Added to the saved video as a bubble |
-| Microphone sound | Only when you tick **Include microphone** and allow the microphone | Kept in memory on your device. Added to the saved video |
-| Computer sound (loopback device) | Only when you tick **Include computer sound** and allow the device | Kept in memory on your device. Added to the saved video |
-| Saved video files | When you click **Save** (or when **Save at once** is on) | Saved by the browser to your Downloads folder, or to the place that you choose |
-| Settings (quality, countdown, camera position and size, download subfolder, and the IDs of the camera and sound devices that you chose) | When you change a setting | Stored in the extension storage of your browser, on your device |
-
-The browser asks for your permission before the extension can use your screen, camera or microphone. You can remove these permissions at any time in the browser settings.
-
-## Data that the extension does not collect
-
-The extension does not collect, send, sell or share any personal data. It does not read the websites that you visit, and it has no permission to do so. It does not use remote code.
-
-## Permissions
-
-- **downloads:** to save your recordings as files on your device.
-- **storage:** to keep your settings on your device.
-
-## Data removal
-
-- **Recordings:** delete the files from your Downloads folder.
-- **Settings:** remove the extension. The browser then deletes its stored settings.
-
-## Changes to this policy
-
-Changes to this policy will be published in this file, with a new "Last updated" date.
-
-## Contact
-
-Open an issue at https://github.com/Penguin-Pants/Screen-Recorder/issues
+Submitting a Jira report sends the source origin, report fields, annotated screenshot or original screen recording with audio and optionally the reviewed log to the selected Jira Cloud site. The email and token authenticate the request. The extension does not save either credential. Jira controls access and retention for submitted reports. There is no analytics service.

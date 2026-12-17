@@ -48,9 +48,7 @@ function chromeManifest(firefox) {
     options_ui: firefox.options_ui,
     commands: {}
   };
-  for (const [name, command] of Object.entries(firefox.commands || {})) {
-    manifest.commands[name === '_execute_browser_action' ? '_execute_action' : name] = command;
-  }
+  manifest.commands._execute_action = firefox.commands.record;
   return manifest;
 }
 

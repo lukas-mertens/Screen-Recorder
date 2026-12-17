@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Annotate screenshot</title>
+<style>
+body { margin:0; background:#edf1f6; font:16px system-ui; color:#162640 }
+header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:16px; background:white }
+button,input { font:inherit; border:1px solid #becada; border-radius:7px; padding:8px; background:white }
+button { cursor:pointer }
+button[aria-pressed=true],#send { background:#214eba; color:white }
+canvas { display:block; margin:18px auto; max-width:96vw; touch-action:none; cursor:crosshair; box-shadow:0 4px 18px #172a4322 }
+</style>
+<header>
+<strong id="site">Loading screenshot…</strong>
+<button data-tool="Arrow" aria-pressed="true">Arrow</button>
+<button data-tool="Box">Box</button>
+<button data-tool="Pen">Pen</button>
+<button data-tool="Text">Text</button>
+<input id="caption" placeholder="Type, then click image" hidden>
+<input type="color" id="ink" value="#ef233c" aria-label="Color">
+<button id="undo">Undo</button>
+<button id="save" disabled>Save PNG</button>
+<button id="send" disabled>Report bug</button>
+</header>
+<canvas hidden></canvas>
+<script src="common.js"></script>
+<script src="report.js"></script>
+<script src="editor.js"></script>
